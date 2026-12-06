@@ -15,23 +15,27 @@ jobs:
           gradle-version: '8.7'
       - name: Unpack project
         run: |
-          ls -la
-          Z=$(ls *.zip | head -1)
-          echo "Архив: $Z"
+          Z=$(find . -name "*.zip" -not -path "./proj/*" | head -1)
+          echo "Archive: $Z"
           unzip -q "$Z" -d proj
-          ls proj
+          S=$(find proj -name settings.gradle.kts | head -1)
+          D=$(dirname "$S")
+          echo "Project folder: $D"
+          mkdir flat
+          cp -a "$D"/. flat/
+          ls flat
       - name: Keystore
-        working-directory: proj
+        working-directory: flat
         run: |
           keytool -genkeypair -keystore app/release.jks -alias flipper -keyalg RSA -keysize 2048 -validity 10000 -storepass flipper123 -keypass flipper123 -dname "CN=FlipperPC"
       - name: Build
-        working-directory: proj
+        working-directory: flat
         run: gradle assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: FlipperPC-apk
-          path: proj/app/build/outputs/apk/release/*.apk
+          path: flat/app/build/outputs/apk/release/*.apk
       - uses: actions/upload-artifact@v4
         with:
           name: KEYSTORE-SAVE-THIS
-          path: proj/app/release.jks
+          path: flat/app/release.jks

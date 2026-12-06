@@ -14,7 +14,12 @@ jobs:
         with:
           gradle-version: '8.7'
       - name: Unpack project
-        run: unzip -q flipper-pc-android-project.zip -d proj
+        run: |
+          ls -la
+          Z=$(ls *.zip | head -1)
+          echo "Архив: $Z"
+          unzip -q "$Z" -d proj
+          ls proj
       - name: Keystore
         working-directory: proj
         run: |
